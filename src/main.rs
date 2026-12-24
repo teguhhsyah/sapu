@@ -3,25 +3,25 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::Parser;
-use sapu::{Artifact, human};
+use sapu::{Artifact, folders, human};
 
-/// Membersihkan folder hasil build dari proyek yang lama tidak disentuh.
+/// Clean up build folders of projects you have not touched for a while.
 #[derive(Parser)]
 #[command(version)]
 struct Args {
-    /// Folder kerja yang dipindai.
+    /// Folder to scan.
     #[arg(default_value = ".")]
     path: PathBuf,
 
-    /// Hanya proyek yang tidak diubah minimal sekian hari.
-    #[arg(long, value_name = "HARI", default_value_t = 30)]
+    /// Only projects unchanged for at least this many days.
+    #[arg(long, value_name = "DAYS", default_value_t = 30)]
     older_than: u64,
 
-    /// Hapus, setelah konfirmasi. Tanpa opsi ini hanya simulasi.
+    /// Delete after confirmation. Without this option it is a dry run.
     #[arg(long)]
     delete: bool,
 
-    /// Pilih folder satu per satu di tampilan interaktif.
+    /// Pick folders one by one in an interactive view.
     #[arg(long, conflicts_with = "delete")]
     tui: bool,
 }
@@ -43,13 +43,13 @@ fn run(args: Args) -> io::Result<bool> {
     let root = std::path::absolute(&args.path)?;
     if !root.is_dir() {
         return Err(io::Error::other(format!(
-            "{} bukan folder",
+            "{} is not a folder",
             args.path.display()
         )));
     }
 
     if args.tui && !(io::stdin().is_terminal() && io::stdout().is_terminal()) {
-        return Err(io::Error::other("--tui butuh terminal interaktif"));
+        return Err(io::Error::other("--tui needs an interactive terminal"));
     }
 
     let (mut list, recent): (Vec<_>, Vec<_>) = sapu::scan(&root)
@@ -58,10 +58,7 @@ fn run(args: Args) -> io::Result<bool> {
     list.sort_by_key(|a| std::cmp::Reverse(a.size));
 
     if list.is_empty() {
-        println!(
-            "Tidak ada yang bisa dibersihkan (batas umur: {} hari).",
-            args.older_than
-        );
+        println!("Nothing to clean (age limit: {} days).", args.older_than);
         note_recent(&recent, args.older_than);
         return Ok(true);
     }
@@ -70,7 +67,7 @@ fn run(args: Args) -> io::Result<bool> {
         let chosen = sapu::tui::run(root, list)?;
         note_recent(&recent, args.older_than);
         if chosen.is_empty() {
-            println!("Tidak ada yang dihapus.");
+            println!("Nothing was deleted.");
             return Ok(true);
         }
         return Ok(delete(&chosen));
@@ -78,7 +75,7 @@ fn run(args: Args) -> io::Result<bool> {
 
     for a in &list {
         println!(
-            "{:>10}  {:>4} hari  {:<12}  {}",
+            "{:>10}  {:>4} days  {:<12}  {}",
             human(a.size),
             a.idle_days,
             a.kind.label(),
@@ -86,28 +83,28 @@ fn run(args: Args) -> io::Result<bool> {
         );
     }
     let total: u64 = list.iter().map(|a| a.size).sum();
-    println!("\nTotal: {} dalam {} folder.", human(total), list.len());
+    println!("\nTotal: {} in {}.", human(total), folders(list.len()));
     note_recent(&recent, args.older_than);
 
     let mut kinds: Vec<_> = list.iter().map(|a| a.kind).collect();
     kinds.sort_by_key(|k| k.label());
     kinds.dedup();
-    println!("\nKalau dihapus:");
+    println!("\nIf you delete them:");
     for k in kinds {
         println!("  {}: {}", k.label(), k.how_to_restore());
     }
 
     if !args.delete {
-        println!("\nSIMULASI: tidak ada yang dihapus. Tambahkan --delete untuk menghapus.");
+        println!("\nDRY RUN: nothing was deleted. Add --delete to delete.");
         return Ok(true);
     }
 
-    print!("\nKetik \"hapus\" untuk menghapus semua folder di atas: ");
+    print!("\nType \"delete\" to delete every folder above: ");
     io::stdout().flush()?;
     let mut answer = String::new();
     io::stdin().read_line(&mut answer)?;
-    if answer.trim() != "hapus" {
-        println!("Dibatalkan.");
+    if answer.trim() != "delete" {
+        println!("Cancelled.");
         return Ok(true);
     }
 
@@ -121,9 +118,8 @@ fn note_recent(recent: &[Artifact], days: u64) {
     }
     let size = recent.iter().map(|a| a.size).sum();
     println!(
-        "{} folder ({}) tidak ditampilkan karena proyeknya diubah kurang dari {days} hari lalu. \
-         Pakai --older-than 0 untuk melihat semua.",
-        recent.len(),
+        "{} ({}) not shown: changed less than {days} days ago. Use --older-than 0 to see everything.",
+        folders(recent.len()),
         human(size)
     );
 }
@@ -137,10 +133,10 @@ fn delete(list: &[Artifact]) -> bool {
             Ok(()) => freed += a.size,
             Err(e) => {
                 ok = false;
-                eprintln!("Gagal: {}: {e}", a.path.display());
+                eprintln!("Failed: {}: {e}", a.path.display());
             }
         }
     }
-    println!("Selesai. Ruang yang kembali: {}.", human(freed));
+    println!("Done. Space freed: {}.", human(freed));
     ok
 }

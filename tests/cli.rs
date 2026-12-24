@@ -43,7 +43,7 @@ fn tui_menolak_dijalankan_tanpa_terminal() {
         .unwrap();
 
     assert!(!out.status.success());
-    assert!(String::from_utf8_lossy(&out.stderr).contains("butuh terminal"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("needs an interactive terminal"));
     assert!(t.path().join("p/target/x.bin").exists());
 }
 
@@ -52,10 +52,10 @@ fn tanpa_opsi_hapus_hanya_simulasi() {
     let t = tempdir().unwrap();
     proyek(t.path());
 
-    let out = jalankan(t.path(), &["--older-than", "0"], "hapus\n");
+    let out = jalankan(t.path(), &["--older-than", "0"], "delete\n");
 
     assert!(out.contains("target"), "{out}");
-    assert!(out.contains("SIMULASI"), "{out}");
+    assert!(out.contains("DRY RUN"), "{out}");
     assert!(t.path().join("p/target/x.bin").exists());
 }
 
@@ -74,7 +74,7 @@ fn hapus_jalan_setelah_konfirmasi() {
     let t = tempdir().unwrap();
     proyek(t.path());
 
-    jalankan(t.path(), &["--older-than", "0", "--delete"], "hapus\n");
+    jalankan(t.path(), &["--older-than", "0", "--delete"], "delete\n");
 
     assert!(!t.path().join("p/target").exists());
     assert!(t.path().join("p/Cargo.toml").exists());
@@ -86,11 +86,11 @@ fn memberi_tahu_folder_yang_tersaring_umur() {
     proyek(t.path());
 
     let out = jalankan(t.path(), &[], "");
-    assert!(out.contains("1 folder (1 B) tidak ditampilkan"), "{out}");
+    assert!(out.contains("1 folder (1 B) not shown"), "{out}");
     assert!(out.contains("--older-than 0"), "{out}");
 
     let semua = jalankan(t.path(), &["--older-than", "0"], "");
-    assert!(!semua.contains("tidak ditampilkan"), "{semua}");
+    assert!(!semua.contains("not shown"), "{semua}");
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn bawaan_melewati_proyek_yang_baru_disentuh() {
     let t = tempdir().unwrap();
     proyek(t.path());
 
-    jalankan(t.path(), &["--delete"], "hapus\n");
+    jalankan(t.path(), &["--delete"], "delete\n");
 
     assert!(t.path().join("p/target/x.bin").exists());
 }

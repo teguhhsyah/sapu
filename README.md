@@ -5,9 +5,6 @@
 Find build folders in projects you have not touched for a while, and clean them up carefully.
 Written in Rust, developed and tested on Windows.
 
-> The program's messages and `--help` text are currently in **Indonesian**.
-> To confirm a deletion you type `hapus` ("delete").
-
 ## Install
 
 Download the `.zip` from the **Releases** page, extract it, and run `sapu.exe`.
@@ -18,7 +15,7 @@ Or build it yourself (needs Rust): `cargo install --path .`
 ```sh
 sapu D:\Projects                    # dry run: only lists
 sapu D:\Projects --older-than 0     # list everything, regardless of age
-sapu D:\Projects --delete           # delete everything listed, after typing "hapus"
+sapu D:\Projects --delete           # delete everything listed, after typing "delete"
 sapu D:\Projects --tui              # pick folders one by one
 ```
 

@@ -9,9 +9,9 @@ use ratatui::layout::{Constraint, Layout};
 use ratatui::style::{Modifier, Style};
 use ratatui::widgets::{List, ListState, Paragraph};
 
-use crate::{Artifact, human};
+use crate::{Artifact, folders, human};
 
-const CONFIRM_WORD: &str = "hapus";
+const CONFIRM_WORD: &str = "delete";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Action {
@@ -122,7 +122,7 @@ impl App {
 
         let (count, size) = self.summary();
         frame.render_widget(
-            Paragraph::new(format!("sapu  |  dipilih: {count} folder, {size}")),
+            Paragraph::new(format!("sapu  |  selected: {}, {size}", folders(count))),
             header,
         );
 
@@ -132,7 +132,7 @@ impl App {
             .zip(&self.checked)
             .map(|(a, checked)| {
                 format!(
-                    "[{}] {:>10} {:>5} hari  {:<12}  {}",
+                    "[{}] {:>10} {:>5} days  {:<12}  {}",
                     if *checked { "x" } else { " " },
                     human(a.size),
                     a.idle_days,
@@ -151,7 +151,7 @@ impl App {
             .map_or(String::new(), |a| a.kind.how_to_restore().to_string());
         frame.render_widget(
             Paragraph::new(format!(
-                "{hint}\n↑/↓ pindah  spasi centang  a semua  Enter hapus  q keluar"
+                "{hint}\n↑/↓ move  space check  a all  Enter delete  q quit"
             )),
             footer,
         );
@@ -160,8 +160,8 @@ impl App {
     fn draw_confirm(&self, frame: &mut Frame, typed: &str) {
         let (count, size) = self.summary();
         let mut lines = vec![
-            format!("Hapus {count} folder ({size}) secara PERMANEN?"),
-            format!("Ketik \"{CONFIRM_WORD}\" lalu Enter. Esc untuk batal."),
+            format!("PERMANENTLY delete {} ({size})?", folders(count)),
+            format!("Type \"{CONFIRM_WORD}\" and press Enter. Esc to cancel."),
             format!("> {typed}"),
             String::new(),
         ];
@@ -169,7 +169,7 @@ impl App {
         let room = usize::from(frame.area().height).saturating_sub(lines.len() + 1);
         lines.extend(selected.iter().take(room).map(|a| self.relative(a)));
         if selected.len() > room {
-            lines.push(format!("... dan {} lagi", selected.len() - room));
+            lines.push(format!("... and {} more", selected.len() - room));
         }
         frame.render_widget(Paragraph::new(lines.join("\n")), frame.area());
     }

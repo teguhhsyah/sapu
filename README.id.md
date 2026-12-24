@@ -5,6 +5,8 @@
 Mencari folder hasil build di proyek yang lama tidak disentuh, lalu membersihkannya dengan aman.
 Ditulis dengan Rust, dikembangkan dan diuji di Windows.
 
+> Pesan di dalam program berbahasa **Inggris**. Untuk mengonfirmasi penghapusan, ketik `delete`.
+
 ## Pasang
 
 Unduh `.zip` dari halaman **Releases**, ekstrak, lalu jalankan `sapu.exe`.
@@ -15,7 +17,7 @@ Atau bangun sendiri (butuh Rust): `cargo install --path .`
 ```sh
 sapu D:\Proyek                    # simulasi: hanya menampilkan
 sapu D:\Proyek --older-than 0     # tampilkan semua, berapa pun umurnya
-sapu D:\Proyek --delete           # hapus semua yang tampil, setelah mengetik "hapus"
+sapu D:\Proyek --delete           # hapus semua yang tampil, setelah mengetik "delete"
 sapu D:\Proyek --tui              # pilih folder satu per satu
 ```
 
@@ -41,7 +43,7 @@ Awalnya tidak ada yang tercentang.
 - `AppData`, `Program Files`, `Windows`, dan folder tersembunyi (kecuali `.venv`) tidak ditelusuri.
 - Setiap folder diperiksa ulang tepat sebelum dihapus.
 
-Penghapusan bersifat **permanen**, tidak lewat Recycle Bin. Periksa daftarnya sebelum mengetik `hapus`.
+Penghapusan bersifat **permanen**, tidak lewat Recycle Bin. Periksa daftarnya sebelum mengetik `delete`.
 
 ## Keterbatasan
 

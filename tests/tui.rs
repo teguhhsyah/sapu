@@ -58,7 +58,7 @@ fn awalnya_tidak_ada_yang_dipilih() {
     assert!(terpilih(&a).is_empty());
     // Enter tanpa pilihan tidak membuka konfirmasi.
     tekan(&mut a, KeyCode::Enter);
-    assert!(!layar(&mut a).contains("PERMANEN"));
+    assert!(!layar(&mut a).contains("PERMANENTLY"));
 }
 
 #[test]
@@ -87,11 +87,11 @@ fn hapus_butuh_kata_konfirmasi() {
     let mut a = app(3);
     tekan(&mut a, KeyCode::Char(' '));
     tekan(&mut a, KeyCode::Enter);
-    assert!(layar(&mut a).contains("PERMANEN"));
+    assert!(layar(&mut a).contains("PERMANENTLY"));
 
     assert_eq!(ketik(&mut a, "y"), Action::Continue);
     tekan(&mut a, KeyCode::Backspace);
-    assert_eq!(ketik(&mut a, "hapus"), Action::Delete);
+    assert_eq!(ketik(&mut a, "delete"), Action::Delete);
 }
 
 #[test]
@@ -100,7 +100,7 @@ fn esc_membatalkan_konfirmasi_dan_q_keluar() {
     tekan(&mut a, KeyCode::Char(' '));
     tekan(&mut a, KeyCode::Enter);
     assert_eq!(tekan(&mut a, KeyCode::Esc), Action::Continue);
-    assert!(!layar(&mut a).contains("PERMANEN"));
+    assert!(!layar(&mut a).contains("PERMANENTLY"));
     assert_eq!(tekan(&mut a, KeyCode::Char('q')), Action::Quit);
 }
 

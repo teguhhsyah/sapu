@@ -33,14 +33,12 @@ impl Kind {
     /// Cara mendapatkan folder itu kembali, dalam bahasa sederhana.
     pub fn how_to_restore(self) -> &'static str {
         match self {
-            Kind::RustTarget => "dibuat lagi oleh `cargo build`; build pertama akan lebih lama",
-            Kind::NodeModules => {
-                "pasang lagi dengan `npm install` (atau pnpm/yarn), perlu internet"
-            }
+            Kind::RustTarget => "recreated by `cargo build`; the first build will be slower",
+            Kind::NodeModules => "reinstall with `npm install` (or pnpm/yarn); needs internet",
             Kind::PythonVenv => {
-                "buat lagi dengan `python -m venv`; paket yang tidak tercatat di requirements harus diingat sendiri"
+                "recreate with `python -m venv`; packages missing from your requirements file must be remembered"
             }
-            Kind::Dist => "dibuat lagi oleh perintah build proyek, misalnya `npm run build`",
+            Kind::Dist => "recreated by the project's build command, e.g. `npm run build`",
         }
     }
 }
@@ -106,7 +104,7 @@ pub fn remove(artifact: &Artifact) -> io::Result<()> {
         || measure(&artifact.path).1
     {
         return Err(io::Error::other(
-            "keadaan folder berubah sejak dipindai, tidak jadi dihapus",
+            "folder changed since the scan, not deleted",
         ));
     }
     // `remove_dir_all` menghapus tautannya saja, bukan isi di baliknya.
@@ -202,6 +200,11 @@ fn idle_days(project: &Path) -> u64 {
     newest
         .and_then(|t| SystemTime::now().duration_since(t).ok())
         .map_or(0, |d| d.as_secs() / 86_400)
+}
+
+/// "1 folder", "2 folders".
+pub fn folders(count: usize) -> String {
+    format!("{count} folder{}", if count == 1 { "" } else { "s" })
 }
 
 /// Ukuran dalam satuan yang mudah dibaca.

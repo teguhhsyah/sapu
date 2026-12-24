@@ -5,6 +5,10 @@
 Find build folders in projects you have not touched for a while, and clean them up carefully.
 Written in Rust, developed and tested on Windows.
 
+![The interactive view, shown with sample data](docs/tui.svg)
+
+*`--tui` view with sample data.*
+
 ## Install
 
 Download the `.zip` from the **Releases** page, extract it, and run `sapu.exe`.

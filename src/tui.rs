@@ -7,7 +7,7 @@ use ratatui::Frame;
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::layout::{Constraint, Layout};
 use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{List, ListState, Paragraph};
+use ratatui::widgets::{List, ListState, Paragraph, Wrap};
 
 use crate::{Artifact, folders, human};
 
@@ -113,10 +113,11 @@ impl App {
     }
 
     fn draw_list(&mut self, frame: &mut Frame) {
-        let [header, body, footer] = Layout::vertical([
+        let [header, body, note, keys] = Layout::vertical([
             Constraint::Length(1),
             Constraint::Min(1),
             Constraint::Length(2),
+            Constraint::Length(1),
         ])
         .areas(frame.area());
 
@@ -149,11 +150,10 @@ impl App {
             .selected()
             .and_then(|i| self.items.get(i))
             .map_or(String::new(), |a| a.kind.how_to_restore().to_string());
+        frame.render_widget(Paragraph::new(hint).wrap(Wrap { trim: true }), note);
         frame.render_widget(
-            Paragraph::new(format!(
-                "{hint}\n↑/↓ move  space check  a all  Enter delete  q quit"
-            )),
-            footer,
+            Paragraph::new("↑/↓ move  space check  a all  Enter delete  q quit"),
+            keys,
         );
     }
 

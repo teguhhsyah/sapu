@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="734" height="218" viewBox="0 0 734 218" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace" font-size="14">
+<rect width="100%" height="100%" rx="8" fill="#1e1e2e"/>
+<text x="14" y="28.0" fill="#cdd6f4" xml:space="preserve" textLength="302.4">sapu  |  selected: 2 folders, 1.4 GB</text>
+<text x="14" y="47.0" fill="#cdd6f4" xml:space="preserve" textLength="520.8">[x]   812.0 MB   143 days  node_modules  web-shop\node_modules</text>
+<text x="14" y="66.0" fill="#cdd6f4" xml:space="preserve" textLength="495.6">[x]   640.0 MB    96 days  Rust target   game-engine\target</text>
+<rect x="14" y="71" width="705.6" height="19" fill="#cdd6f4"/>
+<text x="14" y="85.0" fill="#1e1e2e" xml:space="preserve" textLength="487.2">[ ]   388.0 MB   210 days  Python venv   data-report\.venv</text>
+<text x="14" y="104.0" fill="#cdd6f4" xml:space="preserve" textLength="554.4">[ ]   254.0 MB    61 days  node_modules  landing-page\node_modules</text>
+<text x="14" y="123.0" fill="#cdd6f4" xml:space="preserve" textLength="520.8">[ ]   171.0 MB    45 days  Rust target   cli-experiment\target</text>
+<text x="14" y="142.0" fill="#cdd6f4" xml:space="preserve" textLength="495.6">[ ]    12.0 MB   320 days  dist          old-portfolio\dist</text>
+<text x="14" y="161.0" fill="#cdd6f4" xml:space="preserve" textLength="705.6">recreate with `python -m venv`; packages missing from your requirements file must be</text>
+<text x="14" y="180.0" fill="#cdd6f4" xml:space="preserve" textLength="84.0">remembered</text>
+<text x="14" y="199.0" fill="#cdd6f4" xml:space="preserve" textLength="420.0">↑/↓ move  space check  a all  Enter delete  q quit</text>
+</svg>

@@ -53,6 +53,27 @@ fn layar(app: &mut App) -> String {
 }
 
 #[test]
+fn keterangan_panjang_tidak_terpotong_di_terminal_80_kolom() {
+    let item = Artifact {
+        path: PathBuf::from("kerja/p/.venv"),
+        kind: Kind::PythonVenv,
+        size: 1,
+        idle_days: 40,
+    };
+    let mut a = App::new(PathBuf::from("kerja"), vec![item]);
+    let mut terminal = Terminal::new(TestBackend::new(80, 12)).unwrap();
+    terminal.draw(|f| a.draw(f)).unwrap();
+    let teks: String = terminal
+        .backend()
+        .buffer()
+        .content()
+        .iter()
+        .map(|c| c.symbol())
+        .collect();
+    assert!(teks.contains("remembered"), "{teks}");
+}
+
+#[test]
 fn awalnya_tidak_ada_yang_dipilih() {
     let mut a = app(3);
     assert!(terpilih(&a).is_empty());

@@ -7,6 +7,10 @@ Ditulis dengan Rust, dikembangkan dan diuji di Windows.
 
 > Pesan di dalam program berbahasa **Inggris**. Untuk mengonfirmasi penghapusan, ketik `delete`.
 
+![Tampilan interaktif, dengan data contoh](docs/tui.svg)
+
+*Tampilan `--tui` dengan data contoh.*
+
 ## Pasang
 
 Unduh `.zip` dari halaman **Releases**, ekstrak, lalu jalankan `sapu.exe`.

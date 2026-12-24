@@ -81,6 +81,19 @@ fn hapus_jalan_setelah_konfirmasi() {
 }
 
 #[test]
+fn memberi_tahu_folder_yang_tersaring_umur() {
+    let t = tempdir().unwrap();
+    proyek(t.path());
+
+    let out = jalankan(t.path(), &[], "");
+    assert!(out.contains("1 folder (1 B) tidak ditampilkan"), "{out}");
+    assert!(out.contains("--older-than 0"), "{out}");
+
+    let semua = jalankan(t.path(), &["--older-than", "0"], "");
+    assert!(!semua.contains("tidak ditampilkan"), "{semua}");
+}
+
+#[test]
 fn bawaan_melewati_proyek_yang_baru_disentuh() {
     let t = tempdir().unwrap();
     proyek(t.path());

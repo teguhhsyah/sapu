@@ -52,8 +52,9 @@ fn run(args: Args) -> io::Result<bool> {
         return Err(io::Error::other("--tui butuh terminal interaktif"));
     }
 
-    let mut list = sapu::scan(&root);
-    list.retain(|a| a.idle_days >= args.older_than);
+    let (mut list, recent): (Vec<_>, Vec<_>) = sapu::scan(&root)
+        .into_iter()
+        .partition(|a| a.idle_days >= args.older_than);
     list.sort_by_key(|a| std::cmp::Reverse(a.size));
 
     if list.is_empty() {
@@ -61,11 +62,13 @@ fn run(args: Args) -> io::Result<bool> {
             "Tidak ada yang bisa dibersihkan (batas umur: {} hari).",
             args.older_than
         );
+        note_recent(&recent, args.older_than);
         return Ok(true);
     }
 
     if args.tui {
         let chosen = sapu::tui::run(root, list)?;
+        note_recent(&recent, args.older_than);
         if chosen.is_empty() {
             println!("Tidak ada yang dihapus.");
             return Ok(true);
@@ -84,6 +87,7 @@ fn run(args: Args) -> io::Result<bool> {
     }
     let total: u64 = list.iter().map(|a| a.size).sum();
     println!("\nTotal: {} dalam {} folder.", human(total), list.len());
+    note_recent(&recent, args.older_than);
 
     let mut kinds: Vec<_> = list.iter().map(|a| a.kind).collect();
     kinds.sort_by_key(|k| k.label());
@@ -108,6 +112,20 @@ fn run(args: Args) -> io::Result<bool> {
     }
 
     Ok(delete(&list))
+}
+
+/// Supaya folder yang tersaring batas umur tidak terlihat seperti tidak ada.
+fn note_recent(recent: &[Artifact], days: u64) {
+    if recent.is_empty() {
+        return;
+    }
+    let size = recent.iter().map(|a| a.size).sum();
+    println!(
+        "{} folder ({}) tidak ditampilkan karena proyeknya diubah kurang dari {days} hari lalu. \
+         Pakai --older-than 0 untuk melihat semua.",
+        recent.len(),
+        human(size)
+    );
 }
 
 /// `false` berarti ada folder yang gagal dihapus.

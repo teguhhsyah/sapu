@@ -31,6 +31,23 @@ fn jalankan(root: &Path, args: &[&str], ketikan: &str) -> String {
 }
 
 #[test]
+fn tui_menolak_dijalankan_tanpa_terminal() {
+    let t = tempdir().unwrap();
+    proyek(t.path());
+
+    let out = Command::new(env!("CARGO_BIN_EXE_sapu"))
+        .arg(t.path())
+        .args(["--older-than", "0", "--tui"])
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("butuh terminal"));
+    assert!(t.path().join("p/target/x.bin").exists());
+}
+
+#[test]
 fn tanpa_opsi_hapus_hanya_simulasi() {
     let t = tempdir().unwrap();
     proyek(t.path());

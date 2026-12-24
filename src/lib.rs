@@ -3,6 +3,8 @@
 //! Prinsipnya: kalau ragu, lewati. Lebih baik ruang disk tidak kembali
 //! daripada berkas milik pengguna hilang.
 
+pub mod tui;
+
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -200,4 +202,20 @@ fn idle_days(project: &Path) -> u64 {
     newest
         .and_then(|t| SystemTime::now().duration_since(t).ok())
         .map_or(0, |d| d.as_secs() / 86_400)
+}
+
+/// Ukuran dalam satuan yang mudah dibaca.
+pub fn human(bytes: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
+    let mut value = bytes as f64;
+    let mut unit = 0;
+    while value >= 1024.0 && unit < UNITS.len() - 1 {
+        value /= 1024.0;
+        unit += 1;
+    }
+    if unit == 0 {
+        format!("{bytes} B")
+    } else {
+        format!("{value:.1} {}", UNITS[unit])
+    }
 }

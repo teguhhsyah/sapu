@@ -10,10 +10,14 @@ cargo install --path .
 
 sapu D:\Proyek                    # simulasi: hanya menampilkan
 sapu D:\Proyek --older-than 0     # tampilkan semua, berapa pun umurnya
-sapu D:\Proyek --delete           # hapus, setelah mengetik "hapus"
+sapu D:\Proyek --delete           # hapus semua yang tampil, setelah mengetik "hapus"
+sapu D:\Proyek --tui              # pilih folder satu per satu
 ```
 
 Bawaannya hanya proyek yang tidak diubah minimal **30 hari**.
+
+Di tampilan `--tui`: ↑/↓ pindah, spasi mencentang, `a` semua, Enter lanjut ke konfirmasi, `q` keluar.
+Awalnya tidak ada yang tercentang.
 
 ## Yang dikenali
 
@@ -26,7 +30,7 @@ Bawaannya hanya proyek yang tidak diubah minimal **30 hari**.
 
 ## Pengaman
 
-- Tanpa `--delete`, tidak ada yang dihapus.
+- Tanpa `--delete` atau `--tui`, tidak ada yang dihapus.
 - Folder berisi berkas yang dilacak Git, atau berisi repositori Git lain, dilewati.
 - Symlink dan *junction* tidak diikuti.
 - `AppData`, `Program Files`, `Windows`, dan folder tersembunyi (kecuali `.venv`) tidak ditelusuri.
@@ -37,7 +41,6 @@ Penghapusan bersifat **permanen**, tidak lewat Recycle Bin. Periksa daftarnya se
 ## Keterbatasan
 
 - Umur proyek dihitung dari tanggal ubah berkas, bukan dari kapan terakhir dibuka atau dijalankan.
-- Belum ada tampilan interaktif (TUI) untuk memilih folder satu per satu.
 - Workspace atau `target-dir` dengan lokasi khusus belum tentu terdeteksi.
 
 ## Pengembangan

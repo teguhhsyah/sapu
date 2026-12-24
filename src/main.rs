@@ -1,8 +1,9 @@
-use std::io::{self, Write};
+use std::io::{self, IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::Parser;
+use sapu::{Artifact, human};
 
 /// Membersihkan folder hasil build dari proyek yang lama tidak disentuh.
 #[derive(Parser)]
@@ -19,6 +20,10 @@ struct Args {
     /// Hapus, setelah konfirmasi. Tanpa opsi ini hanya simulasi.
     #[arg(long)]
     delete: bool,
+
+    /// Pilih folder satu per satu di tampilan interaktif.
+    #[arg(long, conflicts_with = "delete")]
+    tui: bool,
 }
 
 fn main() -> ExitCode {
@@ -43,6 +48,10 @@ fn run(args: Args) -> io::Result<bool> {
         )));
     }
 
+    if args.tui && !(io::stdin().is_terminal() && io::stdout().is_terminal()) {
+        return Err(io::Error::other("--tui butuh terminal interaktif"));
+    }
+
     let mut list = sapu::scan(&root);
     list.retain(|a| a.idle_days >= args.older_than);
     list.sort_by_key(|a| std::cmp::Reverse(a.size));
@@ -53,6 +62,15 @@ fn run(args: Args) -> io::Result<bool> {
             args.older_than
         );
         return Ok(true);
+    }
+
+    if args.tui {
+        let chosen = sapu::tui::run(root, list)?;
+        if chosen.is_empty() {
+            println!("Tidak ada yang dihapus.");
+            return Ok(true);
+        }
+        return Ok(delete(&chosen));
     }
 
     for a in &list {
@@ -89,9 +107,14 @@ fn run(args: Args) -> io::Result<bool> {
         return Ok(true);
     }
 
+    Ok(delete(&list))
+}
+
+/// `false` berarti ada folder yang gagal dihapus.
+fn delete(list: &[Artifact]) -> bool {
     let mut freed = 0;
     let mut ok = true;
-    for a in &list {
+    for a in list {
         match sapu::remove(a) {
             Ok(()) => freed += a.size,
             Err(e) => {
@@ -101,20 +124,5 @@ fn run(args: Args) -> io::Result<bool> {
         }
     }
     println!("Selesai. Ruang yang kembali: {}.", human(freed));
-    Ok(ok)
-}
-
-fn human(bytes: u64) -> String {
-    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
-    let mut value = bytes as f64;
-    let mut unit = 0;
-    while value >= 1024.0 && unit < UNITS.len() - 1 {
-        value /= 1024.0;
-        unit += 1;
-    }
-    if unit == 0 {
-        format!("{bytes} B")
-    } else {
-        format!("{value:.1} {}", UNITS[unit])
-    }
+    ok
 }
